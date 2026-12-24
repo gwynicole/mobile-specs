@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff6f4">
+<title>A little note for you</title>
+<style>
+:root{
+  --bg:#fff6f4; --paper:#fffdfb; --ink:#4d3438; --muted:#967d80;
+  --accent:#c56d7b; --accent-dark:#a84f60; --line:#f0dfe0;
+  --shadow:0 22px 70px rgba(111,64,73,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(circle at 15% 15%,#ffe4e5 0,transparent 30%),radial-gradient(circle at 90% 85%,#f9e5d9 0,transparent 28%),var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;display:grid;place-items:center;padding:22px}
+button,input,textarea{font:inherit}
+.shell{width:min(100%,680px)}
+.panel{background:rgba(255,253,251,.92);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:var(--shadow);padding:clamp(25px,6vw,54px);text-align:center}
+.eyebrow{font:600 11px/1.4 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+h1{font-size:clamp(34px,8vw,58px);line-height:1.05;font-weight:400;margin:0 0 14px;letter-spacing:-.04em}
+.sub{font:15px/1.7 Arial,sans-serif;color:var(--muted);margin:0 auto 28px;max-width:430px}
+.heart{font-size:35px;color:var(--accent);margin:0 0 16px;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.pass-wrap{max-width:330px;margin:auto}
+input[type=password],input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(197,109,123,.12)}
+.primary{border:0;border-radius:999px;background:var(--accent);color:white;padding:14px 25px;cursor:pointer;transition:.2s;font:600 13px Arial,sans-serif;letter-spacing:.04em}
+.primary:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.pass-wrap .primary{width:100%;margin-top:12px}
+.error{min-height:20px;color:#b34d5e;font:12px Arial,sans-serif;margin:10px 0 0}
+.hidden{display:none!important}
+.letter{text-align:left}
+.letter h1{text-align:center;margin-bottom:8px}
+.letter .sub{text-align:center;margin-bottom:34px}
+.letter-body{font-size:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.signoff{font-size:19px;font-style:italic;color:var(--accent-dark);margin-top:28px}
+.footer{font:11px Arial,sans-serif;color:#b49da0;text-align:center;margin-top:25px}
+.divider{width:54px;height:1px;background:var(--line);margin:26px auto}
+.edit-toggle{display:inline-block;margin-top:25px;background:none;border:0;color:#a88b8f;text-decoration:underline;text-underline-offset:3px;font:11px Arial,sans-serif;cursor:pointer}
+.editor{margin-top:18px;text-align:left;border-top:1px solid var(--line);padding-top:20px}
+.editor label{display:block;font:12px Arial,sans-serif;color:var(--muted);margin:12px 0 6px}
+.editor textarea{min-height:130px;resize:vertical;line-height:1.5}
+.editor .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor small{display:block;color:var(--muted);font:11px/1.5 Arial,sans-serif;margin-top:12px}
+@media(max-width:480px){body{padding:13px}.panel{border-radius:20px;padding:28px 21px}.letter-body{font-size:17px}.editor .row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <section class="panel" id="lockScreen">
+    <div class="heart" aria-hidden="true">♥</div>
+    <p class="eyebrow" id="lockEyebrow">A little something for you</p>
+    <h1 id="lockTitle">You have a letter.</h1>
+    <p class="sub" id="lockSubtitle">There's a little note waiting on the other side. Enter our secret passcode to open it.</p>
+    <form class="pass-wrap" id="passForm">
+      <input id="passcode" type="password" placeholder="Enter the passcode" autocomplete="off" aria-label="Passcode" required>
+      <button class="primary" type="submit" id="unlockButton">Open my letter ♥</button>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+    <p class="footer" id="lockFooter">Made with love, just for you.</p>
+  </section>
+
+  <section class="panel letter hidden" id="letterScreen">
+    <p class="eyebrow" id="letterEyebrow">For my favorite person</p>
+    <div class="heart" aria-hidden="true">♥</div>
+    <h1 id="letterTitle">To my favorite human,</h1>
+    <p class="sub" id="letterSubtitle">A few things I wanted you to know.</p>
+    <div class="divider"></div>
+    <div class="letter-body" id="letterBody"></div>
+    <div class="signoff" id="signoff">Always yours,</div>
+    <p class="footer" id="signature">— Your person ♥</p>
+    <button class="edit-toggle" id="editToggle" type="button">Customize this page</button>
+    <div class="editor hidden" id="editor">
+      <div class="row">
+        <div><label for="editPass">Passcode</label><input id="editPass" type="text"></div>
+        <div><label for="editTitle">Letter heading</label><input id="editTitle" type="text"></div>
+      </div>
+      <label for="editSubtitle">Short subtitle</label><input id="editSubtitle" type="text">
+      <label for="editBody">Your message</label><textarea id="editBody"></textarea>
+      <div class="row">
+        <div><label for="editSignoff">Sign-off</label><input id="editSignoff" type="text"></div>
+        <div><label for="editSignature">Your name / signature</label><input id="editSignature" type="text"></div>
+      </div>
+      <div class="row">
+        <div><label for="editAccent">Accent color</label><input id="editAccent" type="color" value="#c56d7b"></div>
+        <div><label for="editBg">Background color</label><input id="editBg" type="color" value="#fff6f4"></div>
+      </div>
+      <button class="primary" id="applyEdits" type="button" style="margin-top:16px">Apply changes</button>
+      <small>These edits preview on this device only. To share your customized version with someone else, update the CONFIG section in this file using the same values, then upload the file again.</small>
+    </div>
+  </section>
+</main>
+<script>
+/* =========================
+   YOUR CUSTOM SETTINGS
+   Edit the values below before sharing your page.
+   ========================= */
+const CONFIG = {
+  passcode: "0627",
+  pageTitle: "A little note for you",
+  lockTitle: "You have a letter.",
+  lockSubtitle: "There's a little note waiting on the other side. Enter our secret passcode to open it.",
+  lockEyebrow: "A little something for you",
+  lockFooter: "Made with love, just for you.",
+  letterEyebrow: "For my favorite person",
+  letterTitle: "To the love of my life,",
+  letterSubtitle: "Happy holidays and half a year again!",
+  message: `i wasn't supposed to do this but i can't bear the thought of not giving u a letter on the day of our "monthsary" mismo. kala mo highschool lang HAHAHA. 
+
+hello my love, i hope you are enjoying the holidays. by the time u get this i think i am dying of missing and yearning for u and our cuddles. i just wanted to say that i'm glad that i'm ending the year with you and i got the chance to love you in sooo many unimaginable ways haha. 
+
+before this year also ends, i want to wish a lot of things for you but mainly: i wish that you'll get everything you want in life, be always genuinely happy, and never waiver. i wish that i get to see you chase your dreams and catch it, and never get tired of getting it. i know you'll do great things someday, my love.
+
+i may not always say the right words or do the right things, but no matter how much of an overthinker i am, i hope you know that i will always hope and wish you all the best things in life, even if it doesn't include me (pero sana kasama parin ako diba). i love you and i will always love you..maybe even more than myself, even more than i can and will be.
+
+to more holidays with you, my baby (and celebrating it with you).`,
+  signoff: "always yours,",
+  signature: "— gwyn ",
+  accent: "#c56d7b",
+  background: "#fff6f4"
+};
+
+const $ = id => document.getElementById(id);
+function applyConfig(c){
+  document.title = c.pageTitle;
+  ["lockTitle","lockSubtitle","lockEyebrow","lockFooter","letterEyebrow","letterTitle","letterSubtitle","letterBody","signoff","signature"].forEach(id=>{
+    const key = ({letterBody:"message"})[id] || id;
+    $(id).textContent = c[key];
+  });
+  document.documentElement.style.setProperty("--accent",c.accent);
+  document.documentElement.style.setProperty("--bg",c.background);
+  $("editPass").value=c.passcode; $("editTitle").value=c.letterTitle;
+  $("editSubtitle").value=c.letterSubtitle; $("editBody").value=c.message;
+  $("editSignoff").value=c.signoff; $("editSignature").value=c.signature;
+  $("editAccent").value=c.accent; $("editBg").value=c.background;
+}
+applyConfig(CONFIG);
+$("passForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if($("passcode").value === CONFIG.passcode){
+    $("lockScreen").classList.add("hidden");
+    $("letterScreen").classList.remove("hidden");
+    $("error").textContent="";
+  } else {
+    $("error").textContent="That isn't quite right. Try again, my love.";
+    $("passcode").value="";
+    $("passcode").focus();
+  }
+});
+$("editToggle").addEventListener("click",()=>$("editor").classList.toggle("hidden"));
+$("applyEdits").addEventListener("click",()=>{
+  CONFIG.passcode=$("editPass").value;
+  CONFIG.letterTitle=$("editTitle").value;
+  CONFIG.letterSubtitle=$("editSubtitle").value;
+  CONFIG.message=$("editBody").value;
+  CONFIG.signoff=$("editSignoff").value;
+  CONFIG.signature=$("editSignature").value;
+  CONFIG.accent=$("editAccent").value;
+  CONFIG.background=$("editBg").value;
+  applyConfig(CONFIG);
+  $("editor").classList.remove("hidden");
+});
+</script>
+</body>
+</html>
